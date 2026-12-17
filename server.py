@@ -1,5 +1,5 @@
-# Minimal LaTeX->PDF service for Back4App (stdlib only, single-threaded on
-# purpose: two parallel pdflatex runs would blow a 256MB container).
+# Minimal LaTeX->PDF service (stdlib only, single-threaded on purpose: two
+# parallel pdflatex runs would blow a 256MB container).
 # POST raw .tex to /  -> 200 application/pdf, or 500 with the LaTeX log tail.
 import os
 import subprocess
@@ -11,7 +11,7 @@ COMPILE_TIMEOUT = 120  # seconds; kill runaway compiles before they OOM us
 
 
 class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):  # Back4App health check
+    def do_GET(self):  # health check
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.end_headers()

@@ -1,0 +1,43 @@
+name: deploy
+
+# Push a version tag (v1.0.0) -> build the image and redeploy the Cloud Run service.
+on:
+  push:
+    tags: ['v*']
+
+env:
+  PROJECT_ID: madebynik-portfolio
+  REGION: asia-south1
+  SERVICE: pdflatex
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build & push image
+        run: |
+          # Create the Artifact Registry repo once; no-op if it already exists.
+          gcloud artifacts repositories create "$SERVICE" \
+            --repository-format=docker --location="$REGION" \
+            --project="$PROJECT_ID" --quiet || true
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/$SERVICE/$SERVICE:${GITHUB_REF_NAME}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy "$SERVICE" \
+            --image="$REGION-docker.pkg.dev/$PROJECT_ID/$SERVICE/$SERVICE:${GITHUB_REF_NAME}" \
+            --region="$REGION" \
+            --memory=256Mi \
+            --allow-unauthenticated \
+            --quiet

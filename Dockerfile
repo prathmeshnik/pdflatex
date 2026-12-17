@@ -1,4 +1,4 @@
-# LaTeX -> PDF converter service for Back4App (HTTP container).
+# LaTeX -> PDF converter service (HTTP container, Cloud Run).
 # POST raw .tex to /  -> 200 application/pdf.  GET / -> health check.
 FROM debian:bookworm-slim
 

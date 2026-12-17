@@ -25,13 +25,28 @@ podman run --rm -p 8080:8080 --memory=256m pdflatex
 curl -s --data-binary @main.tex -o out.pdf http://localhost:8080/
 ```
 
-## Deploy on Back4App
+## Deploy on Google Cloud Run
 
-1. Push this repo to GitHub.
-2. In Back4App create a **Docker container** from the repo (it builds
-   automatically from the `Dockerfile`).
-3. Back4App exposes port `8080` — keep `EXPOSE 8080` / `PORT` as-is.
-4. Point your client at the container's URL with the same `POST` API above.
+`.github/workflows/deploy.yml` builds the image and redeploys the Cloud Run
+service whenever you push a version tag.
+
+One-time setup:
+
+1. In GCP, create a service account and grant it **Cloud Run Admin** and
+   **Service Account User**, plus **Artifact Registry Writer** on the project.
+2. Create a JSON key for it and add it to the GitHub repo as the secret
+   `GCP_SA_KEY` (Settings → Secrets and variables → Actions).
+
+Then deploy a new version with:
+
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+The workflow pushes `asia-south1-docker.pkg.dev/madebynik-portfolio/pdflatex/pdflatex:<tag>`
+and deploys it to the `pdflatex` Cloud Run service in `asia-south1` (256Mi,
+port 8080, public). Point your client at the service URL with the same
+`POST` API above.
 
 ## Notes & limits
 
